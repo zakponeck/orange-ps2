@@ -60,6 +60,15 @@ fun PerformanceTab(state: MutableState<Settings>) {
         modifier = Modifier
             .fillMaxWidth(),
     ) {
+        // Orange PS2: one-tap light preset for 4 GB / low-end devices, visible
+        // at the top of Performance instead of buried. Applies on top of the
+        // current scope (global or per-game) and can be undone by hand.
+        DescribedActionRow(
+            "perf:low-end-4gb",
+            str("perf.lowEnd4gb.label"),
+            str("perf.lowEnd4gb.description"),
+        ) { apply(Settings.lowEndPreset(s)) }
+        SettingsDivider()
         SpeedGameRows(state)
         SettingsDivider()
         ToggleRow(

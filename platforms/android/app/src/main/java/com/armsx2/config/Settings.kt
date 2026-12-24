@@ -2334,7 +2334,7 @@ data class Settings(
         const val UPSCALER_SGSR = 3
         const val UPSCALER_SGSR_EDGE = 4
 
-        /** One-tap "Low-End" performance snapshot applied on top of [base].
+        /** One-tap light "4 GB / Low-End" performance snapshot (Orange PS2) applied on top of [base].
          *  Only cheap, safe-for-most levers that already exist as fields:
          *    - accurate_blending_unit = Minimum (0)   — cheapest blend path
          *    - internal resolution   = 1x (native)     — biggest GPU win
@@ -2348,12 +2348,17 @@ data class Settings(
         fun lowEndPreset(base: Settings): Settings = base.copy(
             cpu = base.cpu.copy(
                 eeCycleSkip = 1,
+                extraMemory = false,        // no devkit 128 MB EE RAM on 4 GB devices
+            ),
+            emuCore = base.emuCore.copy(
+                cdvdPrecache = false,       // never preload the whole disc into RAM
             ),
             display = base.display.copy(
                 hwRov = false,              // ROV off
             ),
             hwFixes = base.hwFixes.copy(
                 gpuPaletteConversion = false,
+                maxAnisotropy = 0,          // anisotropic filtering off
             ),
             output = base.output.copy(
                 upscaleFloat = 1.0f,        // native resolution
@@ -2361,7 +2366,12 @@ data class Settings(
             graphics = base.graphics.copy(
                 accurateBlendingUnit = 0,   // Minimum
                 hwMipmap = false,           // mipmap off
-                texturePreloading = 1,      // Partial
+                texturePreloading = 1,      // Partial, not Full: far less texture RAM
+                precacheTextureReplacements = false,
+                fxaa = false,               // no post-processing pass
+                tvShader = 0,               // no CRT/TV shader
+                shadeBoost = false,
+                shaderChainEnabled = false, // no RetroArch shader chain
             ),
         )
 

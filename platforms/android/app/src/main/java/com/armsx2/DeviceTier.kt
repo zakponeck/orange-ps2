@@ -57,12 +57,22 @@ object DeviceTier {
     fun isLowEnd(context: Context): Boolean = try {
         val lowRam = isLowRam(context)
         val fewCores = coreCount() < 6
-        // ~4 GB with a little slack for reserved/kernel memory (report ~3.7 GB
-        // on a nominal 4 GB device), so genuine 4 GB devices aren't flagged.
-        val lowMem = totalMemBytes(context) < 3_600_000_000L
+        // Orange PS2: a nominal 4 GB device reports roughly 3.5-3.9 GiB of
+        // totalMem after reserved/kernel memory, so the threshold sits above
+        // that band (and below a nominal 6 GB device, ~5.5 GiB): genuine
+        // 4 GB devices ARE flagged and get the light 4 GB preset on a fresh
+        // install, 6 GB+ devices are not.
+        val lowMem = totalMemBytes(context) < 4_600_000_000L
         lowRam || fewCores || lowMem
     } catch (_: Throwable) {
         false
+    }
+
+    /** Total physical RAM in GiB (one decimal), or -1.0 if it can't be read.
+     *  For the 4 GB preset copy/diagnostics; never a hard cap. */
+    fun totalRamGiB(context: Context): Double {
+        val bytes = totalMemBytes(context)
+        return if (bytes == Long.MAX_VALUE) -1.0 else bytes / 1_073_741_824.0
     }
 
     /** Human-readable SoC/hardware id for logging/diagnostics. Uses

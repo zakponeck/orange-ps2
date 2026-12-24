@@ -19,3 +19,16 @@ PCSX2 y ARMSX2 y sus contribuidores. Marca Orange PS2: **zakponeck**
 - Si calienta: bajar a perfil ligero por juego antes que subir resolución.
 - Comparar contra NetherSX2 Classic en la misma escena 3 min: FPS, audio, calor.
   Compilado no es probado: falta esa prueba en el C75 de Brandon.
+
+## Perfil ligero para 4 GB de RAM
+
+- Instalación nueva en un equipo de 4 GB (o gama baja): arranca sola con el
+  perfil ligero. En cualquier equipo se aplica con un toque en
+  Ajustes → Rendimiento → «Perfil ligero para 4 GB de RAM».
+- Qué hace: resolución interna nativa 1x, precarga de texturas parcial (no
+  completa), sin precargar el disco ni texturas de reemplazo en RAM, mezcla
+  mínima, sin mipmaps de hardware, sin anisotrópico, sin FXAA/shaders/
+  postprocesado y sin memoria extra de devkit.
+- Honesto: ayuda a que quepa y corra en 4 GB, no garantiza que todo juego
+  vaya fluido; PS2 pide CPU/GPU según el juego. Cierra apps en segundo plano,
+  usa CHD y prueba Vulkan primero, OpenGL por juego si falla.

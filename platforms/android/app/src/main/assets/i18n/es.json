@@ -1413,6 +1413,8 @@
  "perf.advancedSpeedhacks.title": "Speedhacks avanzados",
  "perf.autoTune.description": "Cuando un juego pierde fotogramas una y otra vez, prueba los ajustes de rendimiento de uno en uno y conserva los que ayudan, guardados por juego.",
  "perf.autoTune.label": "Ajuste automático de rendimiento",
+ "perf.lowEnd4gb.description": "Un toque: resolución nativa 1x, precarga parcial de texturas, sin precargar disco ni texturas, mezcla mínima y sin postprocesado, para que los juegos de PS2 tengan oportunidad de correr en un teléfono de 4 GB. Se aplica al alcance actual; después puedes cambiar lo que quieras a mano.",
+ "perf.lowEnd4gb.label": "Perfil ligero para 4 GB de RAM",
  "perf.clamp.exact": "Exact",
  "perf.clamp.extra": "Extra",
  "perf.clamp.extraSign": "Extra+Sign",

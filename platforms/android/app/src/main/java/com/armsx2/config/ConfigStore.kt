@@ -1,5 +1,6 @@
 package com.armsx2.config
 
+import com.armsx2.DeviceTier
 import com.armsx2.runtime.MainActivityRuntime
 import org.json.JSONObject
 import androidx.core.content.edit
@@ -274,7 +275,7 @@ object ConfigStore {
         // on too many setups. Everyone starts on PCSX2's two-frame queue and can opt in from the
         // Performance tab. Settings.vsyncQueueSize already defaults to 2, so this just materialises
         // the global save that the rest of the config layer keys "is this a fresh install?" off.
-        saveGlobal(freshInstallSettings(hasVulkan11()))
+        saveGlobal(freshInstallSettings(hasVulkan11(), lowEnd = DeviceTier.isLowEnd(context)))
     }
 
     /** Whether the system Vulkan driver reports version 1.1 or newer, the version the Vulkan renderer asks for.
@@ -287,9 +288,16 @@ object ConfigStore {
      * The settings a new install starts with: [Settings] defaults, with the renderer the default Vulkan, or Auto on a
      * device without Vulkan 1.1 ([hasVulkan11] false), where an explicit Vulkan pick could not start a game.
      */
-    internal fun freshInstallSettings(hasVulkan11: Boolean): Settings {
+    internal fun freshInstallSettings(hasVulkan11: Boolean, lowEnd: Boolean = false): Settings {
         val defaults = Settings()
-        return if (hasVulkan11) defaults else defaults.copy(output = defaults.output.copy(renderer = "auto"))
+        val withRenderer =
+            if (hasVulkan11) defaults else defaults.copy(output = defaults.output.copy(renderer = "auto"))
+        // Orange PS2: a fresh install on a 4 GB / low-end device starts on the
+        // light preset (1x native, partial texture preloading, no disc/texture
+        // precache, no post-processing) instead of the full defaults, so it has
+        // a real chance to run within 4 GB of RAM. Existing installs are never
+        // touched; the same preset is one tap away in Settings > Performance.
+        return if (lowEnd) Settings.lowEndPreset(withRenderer) else withRenderer
     }
 
     // Migration 1 (config.migrated.lowLatencyDefault) flipped existing capable devices ON. It is

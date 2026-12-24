@@ -1601,6 +1601,8 @@ private val BASE_EN: Map<String, String> = mapOf(
     "perf.panelSync.label" to "Panel Sync",
     "perf.panelSync.description" to "Runs 60 Hz games at this screen's own refresh rate, up to about 2% faster or slower, so motion stays even. A 120 Hz screen switches to 60 Hz for them when it can. Turn it off if a game stutters or runs unevenly; the game then keeps its own speed.",
     "perf.autoTune.label" to "Automatic Performance Tuning",
+    "perf.lowEnd4gb.label" to "Light profile for 4 GB RAM",
+    "perf.lowEnd4gb.description" to "One tap: native 1x resolution, partial texture preloading, no disc or texture precache, minimum blending and no post-processing, so PS2 games have a chance to run on a 4 GB phone. Applied to the current scope; change anything back by hand afterwards.",
     "perf.autoTune.description" to "When a game keeps missing frames, tries performance settings one at a time and keeps the ones that help, saved per game.",
     "autotune.changes.title" to "Changed by automatic performance tuning",
     "autotune.changes.none" to "Automatic performance tuning has not changed any settings for this game.",
