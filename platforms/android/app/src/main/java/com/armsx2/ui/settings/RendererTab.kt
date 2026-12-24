@@ -108,6 +108,7 @@ fun RendererTab(state: MutableState<Settings>) {
         CollapsibleSection(str("orange.c75.section"), initiallyExpanded = true) {
             val context = LocalContext.current
             var pendingC75 by remember { mutableStateOf<String?>(null) }
+            val c75AppliedText = str("orange.c75.applied")
             fun applyC75(renderer: String) {
                 val cur = state.value
                 apply(
@@ -117,7 +118,7 @@ fun RendererTab(state: MutableState<Settings>) {
                     ),
                 )
                 MainActivityRuntime.renderer.value = renderer
-                Toast.makeText(context, str("orange.c75.applied"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, c75AppliedText, Toast.LENGTH_SHORT).show()
             }
             fun requestC75(renderer: String) {
                 if (renderer != state.value.output.renderer &&
