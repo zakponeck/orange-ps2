@@ -1,0 +1,90 @@
+name: Orange PS2 Android
+
+# Copiar este archivo a .github/workflows/orange-ps2-android.yml desde la web de GitHub
+# (el token CLI no tiene scope "workflow"). Ver docs/ORANGE-PS2-BUILD.md.
+# Artefacto de Actions para publicar en GitHub Release y página Orange; sin tiendas.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "platforms/android/**"
+      - "pcsx2/**"
+      - "common/**"
+      - ".github/workflows/orange-ps2-android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orange-ps2-android
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Orange PS2 APK arm64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: platforms/android
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      # NDK/CMake coinciden con los pins de app/build.gradle.kts (igual que upstream).
+      - name: Install NDK + CMake
+        run: yes | sdkmanager "ndk;29.0.14206865" "cmake;3.31.6"
+      - name: Fetch shaderc third-party deps
+        run: python3 app/src/main/cpp/3rdparty/shaderc/utils/git-sync-deps
+      - name: Install Rust Android target
+        run: rustup target add aarch64-linux-android
+      # Firma persistente: sin esto, release firmaría con la debug key efímera del
+      # runner y cada APK nuevo no instalaría encima del anterior. Los secrets ya existen
+      # en el repo (ORANGE_KEYSTORE_BASE64/ORANGE_STORE_PASSWORD/ORANGE_KEY_ALIAS/
+      # ORANGE_KEY_PASSWORD); la llave nunca se commitea (*.jks y armsx2_keystore.properties
+      # están en .gitignore).
+      - name: Restore signing key
+        env:
+          ORANGE_KEYSTORE_BASE64: ${{ secrets.ORANGE_KEYSTORE_BASE64 }}
+          ORANGE_STORE_PASSWORD: ${{ secrets.ORANGE_STORE_PASSWORD }}
+          ORANGE_KEY_ALIAS: ${{ secrets.ORANGE_KEY_ALIAS }}
+          ORANGE_KEY_PASSWORD: ${{ secrets.ORANGE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ORANGE_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ORANGE_KEYSTORE_BASE64" | base64 -d > orange-ps2-release.jks
+            {
+              echo "storeFile=orange-ps2-release.jks"
+              echo "storePassword=$ORANGE_STORE_PASSWORD"
+              echo "keyAlias=$ORANGE_KEY_ALIAS"
+              echo "keyPassword=$ORANGE_KEY_PASSWORD"
+            } > armsx2_keystore.properties
+            echo "Firma restaurada desde secrets."
+          else
+            echo "::error::Faltan los secrets de firma: sin ellos el APK saldría con debug key efímera y no instalaría encima. Se detiene."
+            exit 1
+          fi
+      # Solo flavor github (sideload, all-files storage). assembleRelease a secas compilaría
+      # también el flavor play y el artefacto traería dos APK.
+      - name: Build Orange PS2 release APK
+        run: ./gradlew :app:assembleGithubRelease --stacktrace
+      - name: Verify APK
+        run: |
+          ls -lh app/build/outputs/apk/github/release/*.apk
+          sha256sum app/build/outputs/apk/github/release/*.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: orange-ps2-android-arm64
+          path: platforms/android/app/build/outputs/apk/github/release/*.apk
+          if-no-files-found: error
