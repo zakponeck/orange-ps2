@@ -44,7 +44,7 @@ jobs:
           packages: platform-tools
       # NDK/CMake coinciden con los pins de app/build.gradle.kts (igual que upstream).
       - name: Install NDK + CMake
-        run: yes | sdkmanager "ndk;29.0.14206865" "cmake;3.31.6" >/dev/null || true
+        run: yes | sdkmanager "ndk;29.0.14206865" "cmake;3.31.6"
       - name: Fetch shaderc third-party deps
         run: python3 app/src/main/cpp/3rdparty/shaderc/utils/git-sync-deps
       - name: Install Rust Android target
@@ -71,12 +71,17 @@ jobs:
             } > armsx2_keystore.properties
             echo "Firma privada restaurada desde secrets."
           else
-            echo "::warning::Sin secrets de firma: se firmará con debug key efímera (no instala encima)."
+            echo "::error::Faltan los secrets de firma privada: sin ellos el APK saldría con debug key efímera y no instalaría encima. Se detiene."
+            exit 1
           fi
       # Solo flavor github (sideload, all-files storage). assembleRelease a secas compilaría
       # también el flavor play y el artefacto traería dos APK.
       - name: Build Orange PS2 release APK
         run: ./gradlew :app:assembleGithubRelease --stacktrace
+      - name: Verify APK
+        run: |
+          ls -lh app/build/outputs/apk/github/release/*.apk
+          sha256sum app/build/outputs/apk/github/release/*.apk
       - name: Upload APK (artefacto privado, sin Release)
         uses: actions/upload-artifact@v7
         with:
