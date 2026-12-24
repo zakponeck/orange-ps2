@@ -69,6 +69,12 @@ fun PerformanceTab(state: MutableState<Settings>) {
             str("perf.lowEnd4gb.description"),
         ) { apply(Settings.lowEndPreset(s)) }
         SettingsDivider()
+        DescribedActionRow(
+            "perf:max-speed-c75",
+            str("perf.maxSpeed.label"),
+            str("perf.maxSpeed.description"),
+        ) { apply(Settings.maxSpeedPreset(s)) }
+        SettingsDivider()
         SpeedGameRows(state)
         SettingsDivider()
         ToggleRow(
