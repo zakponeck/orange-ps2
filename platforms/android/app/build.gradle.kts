@@ -295,10 +295,11 @@ android {
             manifestPlaceholders["discordAuthScheme"] = discordScheme
             buildConfigField("String", "DISCORD_AUTH_SCHEME", "\"$discordScheme\"")
             buildConfigField("boolean", "STORAGE_ALL_FILES", "true")
-            // In-app GitHub-release updater. Github flavor only — Play forbids self-updating,
-            // so the real updater + REQUEST_INSTALL_PACKAGES live in src/github and this stays
-            // false for play (which uses the src/play no-op stub).
-            buildConfigField("boolean", "IN_APP_UPDATER", "true")
+            // Orange PS2 (private fork by zakponeck): in-app updater OFF. Upstream's updater
+            // points at ARMSX2/ARMSX2 releases (a different package, com.armsx2); offering it
+            // here would be wrong and this build is never published. Updates are private
+            // Actions artifacts only. Play flavor already had this false.
+            buildConfigField("boolean", "IN_APP_UPDATER", "false")
             // LSFG frame generation is in both flavours. Its code comes from Eden and lsfg-vk
             // (GPL-3.0-or-later) and DXVK (zlib); nothing from a "No Play Store" app. It runs only
             // on the Lossless.dll the user imports from their own copy, so nothing of Lossless

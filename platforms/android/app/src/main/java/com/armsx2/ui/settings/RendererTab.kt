@@ -30,12 +30,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.armsx2.EmuState
 import com.armsx2.config.Settings
 import com.armsx2.i18n.I18n
 import com.armsx2.i18n.str
 import com.armsx2.runtime.MainActivityRuntime
 import com.armsx2.ui.Colors
 import com.armsx2.ui.InGameOverlay
+import com.armsx2.ui.common.ConfirmOverlay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -96,6 +98,51 @@ fun RendererTab(state: MutableState<Settings>) {
         modifier = Modifier
             .fillMaxWidth(),
     ) {
+        // Orange PS2 (private fork): one-tap realme C75 profile (Helio G92 Max / Mali-G52).
+        // Native 1x, no display/texture upscaler, no CAS; Vulkan first, OpenGL per game if a
+        // title fails. Honors the overlay scope (global / this game) via saveSettings, exactly
+        // like the rows below; a graphics-API change mid-game goes through the same
+        // apply-&-restart confirmation as RendererBackendSection.
+        CollapsibleSection(str("orange.c75.section"), initiallyExpanded = true) {
+            val context = LocalContext.current
+            var pendingC75 by remember { mutableStateOf<String?>(null) }
+            fun applyC75(renderer: String) {
+                val cur = state.value
+                apply(
+                    cur.copy(
+                        output = cur.output.copy(renderer = renderer, upscaleFloat = 1.0f),
+                        graphics = cur.graphics.copy(upscaler = 0, textureUpscale = 0, casMode = 0),
+                    ),
+                )
+                MainActivityRuntime.renderer.value = renderer
+                Toast.makeText(context, str("orange.c75.applied"), Toast.LENGTH_SHORT).show()
+            }
+            fun requestC75(renderer: String) {
+                if (renderer != state.value.output.renderer &&
+                    MainActivityRuntime.eState.value != EmuState.STOPPED
+                ) pendingC75 = renderer else applyC75(renderer)
+            }
+            DescribedActionRow("orange.c75.vulkan", str("orange.c75.vulkan"), str("orange.c75.desc")) {
+                requestC75("vulkan")
+            }
+            SettingsDivider()
+            DescribedActionRow("orange.c75.opengl", str("orange.c75.opengl"), str("orange.c75.desc")) {
+                requestC75("opengl")
+            }
+            pendingC75?.let { renderer ->
+                ConfirmOverlay(
+                    title = str("backend.applyRestart"),
+                    message = str("display.restartConfirm"),
+                    onDismiss = { pendingC75 = null },
+                    onConfirm = {
+                        pendingC75 = null
+                        applyC75(renderer)
+                        MainActivityRuntime.restart()
+                    },
+                    idPrefix = "orange.c75",
+                )
+            }
+        }
         CollapsibleSection(str("renderer.section.displayResolution"), initiallyExpanded = true) {
             // Graphics API (OpenGL / Vulkan) + Vulkan custom-driver picker.
             // from the removed first-run setup renderer page into settings.
