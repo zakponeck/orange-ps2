@@ -1,8 +1,8 @@
-name: Orange PS2 Android (privado)
+name: Orange PS2 Android
 
 # Copiar este archivo a .github/workflows/orange-ps2-android.yml desde la web de GitHub
 # (el token CLI no tiene scope "workflow"). Ver docs/ORANGE-PS2-BUILD.md.
-# Solo artefacto privado de Actions: sin Release, sin tiendas, sin página.
+# Artefacto de Actions para publicar en GitHub Release y página Orange; sin tiendas.
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   android:
-    name: Orange PS2 APK arm64 (privado)
+    name: Orange PS2 APK arm64
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     defaults:
@@ -49,12 +49,12 @@ jobs:
         run: python3 app/src/main/cpp/3rdparty/shaderc/utils/git-sync-deps
       - name: Install Rust Android target
         run: rustup target add aarch64-linux-android
-      # Firma persistente privada: sin esto, release firmaría con la debug key efímera del
+      # Firma persistente: sin esto, release firmaría con la debug key efímera del
       # runner y cada APK nuevo no instalaría encima del anterior. Los secrets ya existen
-      # en el repo privado (ORANGE_KEYSTORE_BASE64/ORANGE_STORE_PASSWORD/ORANGE_KEY_ALIAS/
+      # en el repo (ORANGE_KEYSTORE_BASE64/ORANGE_STORE_PASSWORD/ORANGE_KEY_ALIAS/
       # ORANGE_KEY_PASSWORD); la llave nunca se commitea (*.jks y armsx2_keystore.properties
       # están en .gitignore).
-      - name: Restore private signing key
+      - name: Restore signing key
         env:
           ORANGE_KEYSTORE_BASE64: ${{ secrets.ORANGE_KEYSTORE_BASE64 }}
           ORANGE_STORE_PASSWORD: ${{ secrets.ORANGE_STORE_PASSWORD }}
@@ -69,9 +69,9 @@ jobs:
               echo "keyAlias=$ORANGE_KEY_ALIAS"
               echo "keyPassword=$ORANGE_KEY_PASSWORD"
             } > armsx2_keystore.properties
-            echo "Firma privada restaurada desde secrets."
+            echo "Firma restaurada desde secrets."
           else
-            echo "::error::Faltan los secrets de firma privada: sin ellos el APK saldría con debug key efímera y no instalaría encima. Se detiene."
+            echo "::error::Faltan los secrets de firma: sin ellos el APK saldría con debug key efímera y no instalaría encima. Se detiene."
             exit 1
           fi
       # Solo flavor github (sideload, all-files storage). assembleRelease a secas compilaría
@@ -82,7 +82,7 @@ jobs:
         run: |
           ls -lh app/build/outputs/apk/github/release/*.apk
           sha256sum app/build/outputs/apk/github/release/*.apk
-      - name: Upload APK (artefacto privado, sin Release)
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: orange-ps2-android-arm64

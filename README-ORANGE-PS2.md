@@ -1,12 +1,13 @@
-# Orange PS2 (privado)
+# Orange PS2
 
-Fork privado de **ARMSX2** (GPL-3.0), basado en **PCSX2**. Créditos del núcleo:
+Fork público de **ARMSX2** (GPL-3.0), basado en **PCSX2**. Créditos del núcleo:
 PCSX2 y ARMSX2 y sus contribuidores. Marca Orange PS2: **zakponeck**
 (vargvikernes05@gmail.com).
 
 - No incluye juegos ni BIOS. Importa tu BIOS de tu propia consola y tus juegos.
-- Paquete propio `com.zakponeck.orangeps2`, versión 1.0.0. No se publica:
-  sin Release, sin tiendas, sin página Orange. Solo artefacto de Actions.
+- Paquete propio `com.zakponeck.orangeps2`, versión 1.0.0, Android 8+ arm64.
+- Descarga: GitHub Releases de este repo y página Orange
+  https://zakponeck.github.io/orange-emuladores/
 - Licencia: GPL-3.0 (ver COPYING.GPLv3). El código fuente es este repo.
 
 ## Perfil recomendado realme C75 (Helio G92 Max, Mali-G52)

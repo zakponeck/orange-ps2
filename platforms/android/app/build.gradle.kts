@@ -295,10 +295,10 @@ android {
             manifestPlaceholders["discordAuthScheme"] = discordScheme
             buildConfigField("String", "DISCORD_AUTH_SCHEME", "\"$discordScheme\"")
             buildConfigField("boolean", "STORAGE_ALL_FILES", "true")
-            // Orange PS2 (private fork by zakponeck): in-app updater OFF. Upstream's updater
+            // Orange PS2 (public fork by zakponeck): in-app updater OFF. Upstream's updater
             // points at ARMSX2/ARMSX2 releases (a different package, com.armsx2); offering it
-            // here would be wrong and this build is never published. Updates are private
-            // Actions artifacts only. Play flavor already had this false.
+            // here would be wrong. Updates come from Orange PS2 GitHub Releases.
+            // Play flavor already had this false.
             buildConfigField("boolean", "IN_APP_UPDATER", "false")
             // LSFG frame generation is in both flavours. Its code comes from Eden and lsfg-vk
             // (GPL-3.0-or-later) and DXVK (zlib); nothing from a "No Play Store" app. It runs only
