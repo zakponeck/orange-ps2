@@ -158,6 +158,33 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         state.value = buildState(state.value.copy(categoryFilter = category, selectedIndex = 0))
     }
 
+    /** The last game the random button launched, so it does not repeat back to back. */
+    private var lastRandomUri: String? = null
+
+    /**
+     * Launch a random game from the CURRENT view (search / category / arcade-only
+     * already applied to [HomeUiState.visibleGames]), never the same one twice in
+     * a row when the view holds more than one. Returns it so the caller can name
+     * it, or null when the view is empty.
+     */
+    fun launchRandom(): GameInfo? {
+        val pool = state.value.visibleGames
+        if (pool.isEmpty()) return null
+        val choices = if (pool.size > 1) pool.filter { it.uri.toString() != lastRandomUri } else pool
+        val game = choices.random()
+        lastRandomUri = game.uri.toString()
+        launch(game)
+        return game
+    }
+
+    /** One tap back to the whole library: search, category and arcade-only off. */
+    fun clearFilters() {
+        if (com.armsx2.ArcadeOnly.enabled.value) com.armsx2.ArcadeOnly.set(false)
+        state.value = buildState(
+            state.value.copy(query = "", categoryFilter = null, selectedIndex = 0),
+        )
+    }
+
     fun launch(game: GameInfo) {
         repository.markPlayed(game)
         state.value = buildState(state.value)

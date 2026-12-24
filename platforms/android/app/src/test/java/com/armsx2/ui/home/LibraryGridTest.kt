@@ -11,6 +11,7 @@ import com.armsx2.ui.home.LibraryItem.CategoryFilter
 import com.armsx2.ui.home.LibraryItem.Divider
 import com.armsx2.ui.home.LibraryItem.Recents
 import com.armsx2.ui.home.LibraryItem.Search
+import com.armsx2.ui.home.LibraryItem.QuickActions
 import com.armsx2.ui.home.LibraryItem.Toolbar
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
@@ -32,6 +33,7 @@ class LibraryGridTest {
         categories: List<LibraryItem.Category> = emptyList(),
         loaded: Boolean = true,
         games: Boolean = loaded,
+        quickActions: Boolean = false,
     ) = LibraryGrid(
         layout = layout,
         perShelf = 5,
@@ -42,6 +44,7 @@ class LibraryGridTest {
         games = games,
         hasCategories = categories.isNotEmpty(),
         categories = { categories },
+        quickActions = quickActions,
     )
 
     @Test fun gridAndShelfViewShowASectionForEachCategory() {
@@ -52,6 +55,28 @@ class LibraryGridTest {
             )
             assertEquals(listOf(Toolbar, favorites), grid(layout, recents = false, categories = listOf(favorites)).aboveGames)
         }
+    }
+
+    @Test fun quickActionsSitAboveTheGamesAndSurviveASearch() {
+        assertEquals(
+            listOf(Toolbar, QuickActions, Recents, Divider),
+            grid(LibraryLayout.Grid, quickActions = true).aboveGames,
+        )
+        // A search with no matches still needs the clear-filters action.
+        assertEquals(
+            listOf(Toolbar, Search, QuickActions),
+            grid(LibraryLayout.Grid, query = "gran", quickActions = true).aboveGames,
+        )
+        // Toolbar at the bottom: the actions stay at the top of the grid.
+        assertEquals(
+            listOf(QuickActions, Recents, Divider),
+            grid(LibraryLayout.Grid, toolbarAtBottom = true, quickActions = true).aboveGames,
+        )
+        // Nothing before the library loads, and nothing with an empty library.
+        assertEquals(
+            listOf(Toolbar, Recents),
+            grid(LibraryLayout.Grid, loaded = false, quickActions = true).aboveGames,
+        )
     }
 
     @Test fun listViewShowsOneCategoryFilterInstead() {

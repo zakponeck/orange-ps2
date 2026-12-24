@@ -9,6 +9,8 @@ import com.armsx2.GameInfo
 /** Something the library draws above its games, across the whole width. */
 internal sealed interface LibraryItem {
     data object Toolbar : LibraryItem
+    /** Orange quick actions (random / continue / clear filters), above the games. */
+    data object QuickActions : LibraryItem
     /** The search text, while there is one. */
     data object Search : LibraryItem
     /** List view's choice of one category. */
@@ -37,6 +39,8 @@ internal class LibraryGrid(
     games: Boolean,
     hasCategories: Boolean,
     categories: () -> List<LibraryItem.Category>,
+    /** The library has games at all, so the quick actions have something to act on. */
+    quickActions: Boolean = false,
 ) {
     val aboveGames: List<LibraryItem> = buildList {
         // At the bottom, both are pinned over the grid instead.
@@ -44,6 +48,7 @@ internal class LibraryGrid(
             add(LibraryItem.Toolbar)
             if (loaded && query.isNotEmpty()) add(LibraryItem.Search)
         }
+        if (loaded && quickActions) add(LibraryItem.QuickActions)
         // Sections stacked in a one-column list would only make a longer list, so List view narrows it instead.
         if (loaded && layout == LibraryLayout.List && hasCategories) add(LibraryItem.CategoryFilter)
         if (recents) add(LibraryItem.Recents)

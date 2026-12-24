@@ -17,6 +17,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.scrollBy
@@ -427,6 +428,7 @@ fun HomeScreen(
                 recents = shownRecents.isNotEmpty(),
                 games = state.visibleGames.isNotEmpty(),
                 hasCategories = categoryNames.isNotEmpty(),
+                quickActions = state.allGames.isNotEmpty(),
                 categories = {
                     // Resolve against the games actually in the library, so a category
                     // holding a game the user has since deleted simply shows fewer, rather
@@ -496,6 +498,10 @@ fun HomeScreen(
                     title = str("games.section.library"),
                     subtitle = if (state.scanning) {
                         str("games.scanningRoms")
+                    } else if (state.visibleGames.size != state.allGames.size) {
+                        // A search/filter is narrowing the library: say how much of it is
+                        // showing, so the rest never just looks missing.
+                        str("games.library.showing").format(state.visibleGames.size, state.allGames.size)
                     } else if (com.armsx2.ArcadeOnly.enabled.value) {
                         // Arcade games only says so where the game count is, so the rest of the
                         // library is never just missing.
@@ -645,6 +651,48 @@ fun HomeScreen(
                     when (above) {
                         LibraryItem.Toolbar -> item(span = { GridItemSpan(maxLineSpan) }) { libraryToolbar(false) }
                         LibraryItem.Search -> item(span = { GridItemSpan(maxLineSpan) }) { librarySearch(Modifier.fillMaxWidth()) }
+                        LibraryItem.QuickActions -> item(span = { GridItemSpan(maxLineSpan) }) {
+                            // Orange quick actions, visible in context above the covers:
+                            // random from the current view, continue the last game, and
+                            // one tap back to the whole library while a filter is on.
+                            val filtersOn = state.query.isNotBlank() || state.categoryFilter != null ||
+                                com.armsx2.ArcadeOnly.enabled.value
+                            Row(
+                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (state.visibleGames.isNotEmpty()) {
+                                    QuickActionChip("\uD83C\uDFB2 " + str("games.quick.random"), "home.quick.random") {
+                                        viewModel.launchRandom()?.let { game ->
+                                            Toast.makeText(
+                                                context,
+                                                str("games.quick.randomPicked").format(
+                                                    game.displayTitle(EnglishTitles.enabled.value),
+                                                ),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        }
+                                    }
+                                }
+                                state.recentGames.firstOrNull()?.let { last ->
+                                    QuickActionChip("\u25B6 " + str("games.quick.continue"), "home.quick.continue") {
+                                        viewModel.launch(last)
+                                    }
+                                }
+                                if (filtersOn) {
+                                    QuickActionChip("\u21BA " + str("games.quick.clearFilters"), "home.quick.clearFilters") {
+                                        viewModel.clearFilters()
+                                    }
+                                }
+                                Text(
+                                    str("games.library.showing").format(state.visibleGames.size, state.allGames.size),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
                         // A pill that opens a PadModal, NOT a DropdownMenu: a dropdown is its own focused
                         // window and swallows pad keys, which is exactly why the overflow menu beside it
                         // was already rebuilt the same way.
@@ -1959,6 +2007,29 @@ private fun LibraryOverflowItem(
                 onConfirm = onClick,
             ),
     )
+}
+
+/** One Orange quick-action pill above the library covers. */
+@Composable
+private fun QuickActionChip(label: String, controllerId: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .controllerFocusable(controllerId, RoundedCornerShape(50), onConfirm = onClick),
+    ) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
+        }
+    }
 }
 
 private enum class EmptyLibraryReason { Searching, NoFolders, Filtered, ScanFailed, NoGames }
