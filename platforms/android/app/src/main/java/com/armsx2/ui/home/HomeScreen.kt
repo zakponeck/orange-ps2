@@ -657,6 +657,8 @@ fun HomeScreen(
                             // one tap back to the whole library while a filter is on.
                             val filtersOn = state.query.isNotBlank() || state.categoryFilter != null ||
                                 com.armsx2.ArcadeOnly.enabled.value
+                            // str() is composable: capture it here, not inside the click lambda.
+                            val randomPickedFormat = str("games.quick.randomPicked")
                             Row(
                                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -667,7 +669,7 @@ fun HomeScreen(
                                         viewModel.launchRandom()?.let { game ->
                                             Toast.makeText(
                                                 context,
-                                                str("games.quick.randomPicked").format(
+                                                randomPickedFormat.format(
                                                     game.displayTitle(EnglishTitles.enabled.value),
                                                 ),
                                                 Toast.LENGTH_SHORT,
