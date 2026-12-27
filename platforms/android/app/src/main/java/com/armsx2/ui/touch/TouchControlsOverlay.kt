@@ -2891,8 +2891,11 @@ private fun EditToolbar(modifier: Modifier = Modifier) {
                     fontSize = 11.sp,
                     modifier = Modifier.width(48.dp),
                 )
-                ToolbarChip(if (selectedCfg.enabled) str("touch.editor.hide") else str("touch.editor.show")) {
-                    TouchControls.updateButton(selectedCfg.id) { it.copy(enabled = !it.enabled) }
+                // Every button can be hidden one by one except Pause/menu.
+                if (selectedCfg.id != TouchButtonId.PAUSE) {
+                    ToolbarChip(if (selectedCfg.enabled) str("touch.editor.hide") else str("touch.editor.show")) {
+                        TouchControls.updateButton(selectedCfg.id) { it.copy(enabled = !it.enabled) }
+                    }
                 }
                 // Tap-to-hold (latch) only applies to the digital action buttons that
                 // run through pressGestures (face diamond + shoulders) — e.g. hold R1

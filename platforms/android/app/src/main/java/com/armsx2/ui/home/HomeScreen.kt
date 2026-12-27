@@ -656,7 +656,9 @@ fun HomeScreen(
                             // random from the current view, continue the last game, and
                             // one tap back to the whole library while a filter is on.
                             val filtersOn = state.query.isNotBlank() || state.categoryFilter != null ||
-                                com.armsx2.ArcadeOnly.enabled.value
+                                com.armsx2.ArcadeOnly.enabled.value ||
+                                (!com.armsx2.HiddenGames.showHidden.value &&
+                                    com.armsx2.HiddenGames.hidden.value.isNotEmpty())
                             // str() is composable: capture it here, not inside the click lambda.
                             val randomPickedFormat = str("games.quick.randomPicked")
                             Row(

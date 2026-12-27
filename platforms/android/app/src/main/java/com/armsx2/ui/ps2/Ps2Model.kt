@@ -284,6 +284,8 @@ class Ps2Controller {
         onNo: (() -> Unit)? = null,
         onYes: () -> Unit,
     ) {
+        // One dialog at a time: a second ask must not replace the open one.
+        if (dialog != null) return
         Ps2Sounds.play(Ps2Sounds.Sfx.OPTION)
         dialog = Dialog(message, listOf(Ps2Option(yes, action = onYes), Ps2Option(no) { onNo?.invoke() }), if (focusNo) 1 else 0, onDismiss = onNo)
     }

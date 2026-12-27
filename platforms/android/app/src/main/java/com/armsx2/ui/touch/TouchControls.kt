@@ -991,8 +991,8 @@ object TouchControls {
         // #357: show/hide became tap-to-reveal (inverted). Seed the new pref from the old one so
         // anyone who had the button hidden keeps it hidden — now as tap-to-reveal, which still
         // opens the menu. Defaults chain to false (glyph visible) for everyone else.
-        pauseTapToReveal.value = MainActivityRuntime.prefs.getBoolean(
-            KEY_PAUSE_TAP_REVEAL, !MainActivityRuntime.prefs.getBoolean(KEY_SHOW_PAUSE, true))
+        // Orange: the menu button is always visible, never tap-to-reveal.
+        pauseTapToReveal.value = false
 
         // One-shot 2.4.7 defaults migration: existing users have saved prefs/layouts
         // that predate the new defaults (multi-touch was off, the Pressure button was
@@ -1468,7 +1468,8 @@ object TouchControls {
     }
 
     fun setPauseTapToReveal(reveal: Boolean) {
-        pauseTapToReveal.value = reveal
+        // Orange: the menu button is always visible; ignore requests to hide it.
+        pauseTapToReveal.value = false
         persist()
     }
 
@@ -1574,7 +1575,13 @@ object TouchControls {
     /** Update a single button in the live layout. */
     fun updateButton(id: TouchButtonId, transform: (TouchButtonCfg) -> TouchButtonCfg) {
         val current = activeLayout.value
-        val newButtons = current.buttons.map { if (it.id == id) transform(it) else it }
+        // The pause/menu button can be moved and resized, never hidden: it is the
+        // only way into the in-game menu (Reiniciar juego lives there).
+        val newButtons = current.buttons.map {
+            if (it.id == id) transform(it).let { cfg ->
+                if (cfg.id == TouchButtonId.PAUSE) cfg.copy(enabled = true) else cfg
+            } else it
+        }
         activeLayout.value = current.copy(buttons = newButtons)
     }
 
@@ -1724,7 +1731,9 @@ data class TouchButtonCfg(
                 xFrac = json.optDouble("x", 0.5).toFloat().coerceIn(0f, 1f),
                 yFrac = json.optDouble("y", 0.5).toFloat().coerceIn(0f, 1f),
                 sizeDp = json.optDouble("size", 64.0).toFloat().coerceIn(28f, 220f),
-                enabled = json.optBoolean("on", true),
+                // A layout saved with the menu hidden (older builds allowed it)
+                // loads with the menu visible again.
+                enabled = id == TouchButtonId.PAUSE || json.optBoolean("on", true),
                 tapToHold = json.optBoolean("hold", false),
                 turbo = json.optInt("turbo", 0).coerceIn(0, TouchControls.MACRO_FREQ_MAX),
             )

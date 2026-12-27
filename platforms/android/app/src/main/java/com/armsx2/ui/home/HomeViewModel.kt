@@ -172,24 +172,40 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         if (pool.isEmpty()) return null
         val choices = if (pool.size > 1) pool.filter { it.uri.toString() != lastRandomUri } else pool
         val game = choices.random()
+        if (!launch(game)) return null
         lastRandomUri = game.uri.toString()
-        launch(game)
         return game
     }
 
-    /** One tap back to the whole library: search, category and arcade-only off. */
+    /** One tap back to the whole library: search, category, arcade-only and hidden-games off. */
     fun clearFilters() {
         if (com.armsx2.ArcadeOnly.enabled.value) com.armsx2.ArcadeOnly.set(false)
+        if (!com.armsx2.HiddenGames.showHidden.value && com.armsx2.HiddenGames.hidden.value.isNotEmpty())
+            com.armsx2.HiddenGames.setShowHidden(true)
         state.value = buildState(
             state.value.copy(query = "", categoryFilter = null, selectedIndex = 0),
         )
     }
 
-    fun launch(game: GameInfo) {
+    /** Last accepted launch, for the double-tap guard below. */
+    private var lastLaunchAtMs = 0L
+
+    /**
+     * Launch [game], unless another launch was accepted a moment ago. A fast double
+     * tap (cover, Continuar, Aleatorio, recents — every library path lands here)
+     * otherwise re-enters launchGame while the VM is starting, which reads as
+     * "stop and restart" and reboots the game the user just opened. Returns
+     * whether this tap launched, so callers do not announce a game that did not.
+     */
+    fun launch(game: GameInfo): Boolean {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastLaunchAtMs < 1500L) return false
+        lastLaunchAtMs = now
         repository.markPlayed(game)
         state.value = buildState(state.value)
         val launchPath = if (game.uri.scheme == "file") game.uri.path ?: game.uri.toString() else game.uri.toString()
         MainActivityRuntime.launchGame(launchPath, game)
+        return true
     }
 
     /** Mark a game hidden (or un-hidden) and refresh the visible list. */

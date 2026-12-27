@@ -284,6 +284,9 @@ object GlobalConfirm {
         onDismiss: (() -> Unit)? = null,
         onConfirm: () -> Unit,
     ) {
+        // One prompt at a time: a second ask (fast double tap on another action)
+        // must not silently replace the open prompt and drop its onDismiss.
+        if (pending.value != null) return
         pending.value = Request(title, message, confirmLabel, destructive, onConfirm, onDismiss)
     }
 

@@ -5,7 +5,7 @@ PCSX2 y ARMSX2 y sus contribuidores. Marca Orange PS2: **zakponeck**
 (vargvikernes05@gmail.com).
 
 - No incluye juegos ni BIOS. Importa tu BIOS de tu propia consola y tus juegos.
-- Paquete propio `com.zakponeck.orangeps2`, versión 1.1.0, Android 8+ arm64.
+- Paquete propio `com.zakponeck.orangeps2`, versión 1.1.1, Android 8+ arm64.
 - Descarga: GitHub Releases de este repo y página Orange
   https://zakponeck.github.io/orange-emuladores/
 - Licencia: GPL-3.0 (ver COPYING.GPLv3). El código fuente es este repo.
@@ -42,3 +42,22 @@ PCSX2 y ARMSX2 y sus contribuidores. Marca Orange PS2: **zakponeck**
   y junto a las acciones rápidas.
 - Salir y Acerca de ya dicen Orange PS2 (los créditos ARMSX2/PCSX2 se
   quedan, son del núcleo).
+
+## Pulido v1.1.1
+
+- Doble toque rápido en un juego (portada, Continuar o Aleatorio) ya no
+  reinicia la consola al arrancar: el segundo toque se ignora.
+- Un diálogo de confirmación abierto ya no es reemplazado por otro al tocar
+  dos acciones seguidas (menú clásico y modo PS2).
+- El botón de pausa/menú se puede mover y redimensionar en Editar controles,
+  pero ya no se puede ocultar (los demás botones sí, uno por uno); un diseño
+  guardado con el menú oculto vuelve a mostrarlo. Reiniciar juego sigue en
+  ese menú, con confirmación.
+- «Limpiar filtros» también aparece cuando hay juegos ocultos y los vuelve a
+  mostrar, para volver de verdad a toda la biblioteca.
+- «Liberar espacio (caché)» en Ajustes → Mantenimiento: borra solo cachés de
+  shaders y miniaturas, nunca juegos, BIOS ni partidas.
+- Juegos por referencia desde tu carpeta, sin copiarlos a datos de la app:
+  ISO, CHD, CSO, ZSO, GZ, BIN, MDF, IMG, NRG, DUMP y ELF. Un ZIP con un
+  disco dentro no es formato de disco PS2: descomprímelo o usa CHD/CSO.
+- Crédito en español corregido: fork público (ya no dice privado).

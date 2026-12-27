@@ -93,7 +93,6 @@ import com.armsx2.ui.achievements.AchievementItem
 import com.armsx2.ui.common.GameCoverArt
 import com.armsx2.ui.settings.controllerFocusable
 import com.armsx2.ui.settings.overrideMarker
-import com.armsx2.ui.touch.TouchControls
 import com.armsx2.ui.theme.Danger
 import com.armsx2.ui.common.StatusChip
 import com.armsx2.ui.theme.Success
@@ -977,10 +976,6 @@ private fun OnScreenCard(state: EmulationMenuUiState, viewModel: EmulationMenuVi
         // "tap to reveal", NOT show/hide: on = the glyph stays hidden until you tap its top-right
         // corner, which surfaces it. Either way that corner always opens this menu, so unlike the
         // old on/off toggle there's no setting here that can lock you out of it.
-        MenuSwitchRow(str("pad.pauseTapToReveal.label"), TouchControls.pauseTapToReveal.value) {
-            TouchControls.setPauseTapToReveal(it)
-        }
-        Spacer(Modifier.height(6.dp))
         // OSD mode selector — one control (Full / Minimal / Custom / Off) in place of the old
         // master + simple toggles, cycled here and by the "Cycle Perf Stats (OSD)" hotkey. Custom
         // = the detailed per-stat selection from All Settings > On-Screen.
