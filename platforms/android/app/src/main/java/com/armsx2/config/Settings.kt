@@ -2345,6 +2345,25 @@ data class Settings(
          *  The thread choices are left alone: the core's thread placement owns them.
          *  NOTE: intentionally does NOT touch CAS — there is no CAS Settings
          *  field wired in this build. */
+        /** Orange PS2: "Max speed / cool" for weak GPUs (realme C75, Mali-G52). Starts from
+         *  [lowEndPreset] and adds only levers that cost correctness little and heat a lot:
+         *   - dynamic EE cycle rate: underclocks the emulated EE only while the game is
+         *     overloaded, so heavy scenes drop less and the phone runs cooler
+         *   - EE cycle rate -1 (75%) and cycle skip 2: less EE work per frame
+         *   - no hardware mipmaps / no ROV / blending Minimum (already in the light preset)
+         *  Clamp modes are left at Normal on purpose: None is faster but breaks some games.
+         *  Undo by hand (or per game) if a title glitches. */
+        fun maxSpeedPreset(base: Settings): Settings {
+            val light = lowEndPreset(base)
+            return light.copy(
+                cpu = light.cpu.copy(
+                    eeCycleRate = -1,
+                    eeCycleSkip = 2,
+                    dynamicEeCycleRate = true,
+                ),
+            )
+        }
+
         fun lowEndPreset(base: Settings): Settings = base.copy(
             cpu = base.cpu.copy(
                 eeCycleSkip = 1,

@@ -1420,6 +1420,8 @@
  "perf.autoTune.label": "Ajuste automático de rendimiento",
  "perf.lowEnd4gb.description": "Un toque: resolución nativa 1x, precarga parcial de texturas, sin precargar disco ni texturas, mezcla mínima y sin postprocesado, para que los juegos de PS2 tengan oportunidad de correr en un teléfono de 4 GB. Se aplica al alcance actual; después puedes cambiar lo que quieras a mano.",
  "perf.lowEnd4gb.label": "Perfil ligero para 4 GB de RAM",
+ "perf.maxSpeed.description": "Un toque: el perfil ligero más reducir automáticamente el reloj del EE cuando el juego se sobrecarga, ciclo del EE al 75 % y salto de ciclos 2. Más rápido y con menos calor, pero algunos juegos pueden ir un poco más lentos o fallar; deshazlo por juego si pasa.",
+ "perf.maxSpeed.label": "Perfil máxima velocidad (teléfonos modestos)",
  "perf.clamp.exact": "Exact",
  "perf.clamp.extra": "Extra",
  "perf.clamp.extraSign": "Extra+Sign",
