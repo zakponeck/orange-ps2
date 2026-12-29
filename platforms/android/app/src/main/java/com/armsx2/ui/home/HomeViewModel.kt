@@ -125,6 +125,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setQuery(value: String) {
+        // Same text (recomposition, keyboard echo): do not rebuild the whole
+        // filtered/sorted library for nothing.
+        if (value == state.value.query) return
         state.value = buildState(state.value.copy(query = value, selectedIndex = 0))
     }
 
@@ -248,8 +251,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         // library stuck showing nothing with no obvious way back.
         val activeCategory = base.categoryFilter?.takeIf { it in com.armsx2.GameCategories.names() }
         val members = activeCategory?.let { com.armsx2.GameCategories.members(it) }
+        // Folded once, outside the per-game loop, and accent-insensitive:
+        // "pokemon" finds "Pokémon" and "futbol" finds "Fútbol".
+        val query = foldSearch(base.query.trim())
         val filtered = base.allGames.filter { game ->
-            val query = base.query.trim()
             (members == null || game.settingsKey?.let { it in members } == true) &&
             com.armsx2.ArcadeOnly.shows(game) &&
             // Exclude games the user marked hidden (long-press → Hide), unless "Show hidden" is on.
@@ -257,11 +262,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 (query.isBlank() ||
                     // Match BOTH names regardless of which is displayed: someone typing
                     // "Katakamuna" should find a game listed as 片神名, and vice versa.
-                    game.title.contains(query, ignoreCase = true) ||
-                    game.titleEn.contains(query, ignoreCase = true) ||
-                    game.titleSort.contains(query, ignoreCase = true) ||
-                    game.serial?.contains(query, ignoreCase = true) == true ||
-                    game.extension.contains(query, ignoreCase = true))
+                    foldSearch(game.title).contains(query) ||
+                    foldSearch(game.titleEn).contains(query) ||
+                    foldSearch(game.titleSort).contains(query) ||
+                    game.serial?.let { foldSearch(it).contains(query) } == true ||
+                    foldSearch(game.extension).contains(query))
         }
         // sortKey(), not the displayed title: a Japanese title sorts by its kana reading
         // (GameDB name-sort), because sorting the kanji sorts by codepoint — which is the
@@ -290,6 +295,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private companion object {
+        /** Lowercase + strip diacritics, for search matching only. */
+        fun foldSearch(s: String): String =
+            java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
+                .replace(Regex("\\p{Mn}+"), "")
+
         // String-valued now (Grid/List/Shelf). New key so the old boolean pref is
         // ignored and everyone starts at Grid rather than mis-parsing "true"/"false".
         const val LayoutPreference = "library.layout.mode"

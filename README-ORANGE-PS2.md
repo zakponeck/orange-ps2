@@ -5,7 +5,7 @@ PCSX2 y ARMSX2 y sus contribuidores. Marca Orange PS2: **zakponeck**
 (vargvikernes05@gmail.com).
 
 - No incluye juegos ni BIOS. Importa tu BIOS de tu propia consola y tus juegos.
-- Paquete propio `com.zakponeck.orangeps2`, versión 1.1.1, Android 8+ arm64.
+- Paquete propio `com.zakponeck.orangeps2`, versión 1.1.2, Android 8+ arm64.
 - Descarga: GitHub Releases de este repo y página Orange
   https://zakponeck.github.io/orange-emuladores/
 - Licencia: GPL-3.0 (ver COPYING.GPLv3). El código fuente es este repo.
@@ -42,6 +42,15 @@ PCSX2 y ARMSX2 y sus contribuidores. Marca Orange PS2: **zakponeck**
   y junto a las acciones rápidas.
 - Salir y Acerca de ya dicen Orange PS2 (los créditos ARMSX2/PCSX2 se
   quedan, son del núcleo).
+
+## Pulido v1.1.2
+
+- **🔎 Búsqueda sin acentos:** «pokemon» encuentra «Pokémon» y «futbol»
+  encuentra «Fútbol», en título, título en inglés, orden, serial y formato.
+- La biblioteca ya no se reconstruye entera cuando la búsqueda no cambió.
+- Solo main (sin la rama Máxima velocidad), núcleo y perfil ligero 4 GB sin
+  cambios, misma firma: instala encima. Compilado en CI no es probado:
+  falta prueba/benchmark en el realme C75.
 
 ## Pulido v1.1.1
 
